@@ -1,0 +1,694 @@
+#!/bin/env bash
+
+inst=0
+
+teststring2(){
+    
+    local g h i j k l m n o str found
+    str=""
+    found=0
+    
+    if [[ "$found" == 0 ]]; then
+        for ((m=0; m<2; m++)); do
+            for ((n=0; n<2; n++)); do
+                str="${unique_chars:m:1}${unique_chars:n:1}"
+                for ((o=0; o<2; o++)); do
+                    str+="$str"
+                    #echo "$str"
+                done
+                if [[ ${str:0:${#line}} == $line ]]; then
+                    ((inst+=2))
+                    found=1
+                    return
+                fi
+            done
+        done
+    fi
+    if [[ "$found" == 0 ]]; then
+        for ((l=0; l<2; l++)); do
+            for ((m=0; m<2; m++)); do
+                for ((n=0; n<2; n++)); do
+                    str="${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                    for ((o=0; o<2; o++)); do
+                        str+="$str"
+                        #echo "$str"
+                    done
+                    if [[ ${str:0:${#line}} == $line ]]; then
+                        ((inst+=3))
+                        found=1
+                        return
+                    fi
+                done
+            done
+        done
+    fi
+    if [[ "$found" == 0 ]]; then
+        for ((k=0; k<2; k++)); do
+            for ((l=0; l<2; l++)); do
+                for ((m=0; m<2; m++)); do
+                    for ((n=0; n<2; n++)); do
+                        str="${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                        for ((o=0; o<2; o++)); do
+                            str+="$str"
+                            #echo "$str"
+                        done
+                        if [[ ${str:0:${#line}} == $line ]]; then
+                            ((inst+=4))
+                            found=1
+                            return
+                        fi
+                    done
+                done
+            done
+        done 
+    fi
+    if [[ "$found" == 0 ]]; then
+        for ((j=0; j<2; j++)); do
+            for ((k=0; k<2; k++)); do
+                for ((l=0; l<2; l++)); do
+                    for ((m=0; m<2; m++)); do
+                        for ((n=0; n<2; n++)); do
+                            str="${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                            for ((o=0; o<2; o++)); do
+                                str+="$str"
+                                #echo "$str"
+                            done
+                            if [[ ${str:0:${#line}} == $line ]]; then
+                                ((inst+=5))
+                                found=1
+                                return
+                            fi
+                        done
+                    done
+                done
+            done 
+        done
+    fi
+    if [[ "$found" == 0 ]]; then
+        for ((i=0; i<2; i++)); do
+            for ((j=0; j<2; j++)); do
+                for ((k=0; k<2; k++)); do
+                    for ((l=0; l<2; l++)); do
+                        for ((m=0; m<2; m++)); do
+                            for ((n=0; n<2; n++)); do
+                                str="${unique_chars:i:1}${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                                for ((o=0; o<2; o++)); do
+                                    str+="$str"
+                                    #echo "$str"
+                                done
+                                if [[ ${str:0:${#line}} == $line ]]; then
+                                    ((inst+=6))
+                                    found=1
+                                    return
+                                fi
+                            done
+                        done
+                    done
+                done 
+            done
+        done
+    fi
+    if [[ "$found" == 0 ]]; then
+        for ((h=0; h<2; h++)); do
+            for ((i=0; i<2; i++)); do
+                for ((j=0; j<2; j++)); do
+                    for ((k=0; k<2; k++)); do
+                        for ((l=0; l<2; l++)); do
+                            for ((m=0; m<2; m++)); do
+                                for ((n=0; n<2; n++)); do
+                                    str="${unique_chars:h:1}${unique_chars:i:1}${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                                    for ((o=0; o<2; o++)); do
+                                        str+="$str"
+                                        #echo "$str"
+                                    done
+                                    if [[ ${str:0:${#line}} == $line ]]; then
+                                        ((inst+=7))
+                                        found=1
+                                        return
+                                    fi
+                                done
+                            done
+                        done
+                    done 
+                done
+            done
+        done
+    fi
+    if [[ "$found" == 0 ]]; then
+        for ((g=0; g<2; g++)); do
+            for ((h=0; h<2; h++)); do
+                for ((i=0; i<2; i++)); do
+                    for ((j=0; j<2; j++)); do
+                        for ((k=0; k<2; k++)); do
+                            for ((l=0; l<2; l++)); do
+                                for ((m=0; m<2; m++)); do
+                                    for ((n=0; n<2; n++)); do
+                                        str="${unique_chars:g:1}${unique_chars:h:1}${unique_chars:i:1}${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                                        for ((o=0; o<2; o++)); do
+                                            str+="$str"
+                                            #echo "$str"
+                                        done
+                                        if [[ ${str:0:${#line}} == $line ]]; then
+                                            ((inst+=8))
+                                            found=1
+                                            return
+                                        fi
+                                    done
+                                done
+                            done
+                        done 
+                    done
+                done
+            done
+        done
+    fi
+}
+
+teststring3(){
+   local c1 c2 c3 g h i j k l m n o str found
+   c1="${unique_chars:0:1}"
+   c2="${unique_chars:1:1}"
+   c3="${unique_chars:2:1}"
+   str=""
+   found=0
+
+   for ((l=0; l<3; l++)); do
+       for ((m=0; m<3; m++)); do
+           for ((n=0; n<3; n++)); do
+               str="${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+               for ((o=0; o<3; o++)); do
+                   str+="$str"
+                   #echo "$str"
+               done
+               if [[ ${str:0:${#line}} == $line ]]; then
+                   ((inst+=3))
+                   found=1
+                   return
+               fi
+           done
+       done
+   done
+   if [[ "$found" == 0 ]]; then
+       for ((k=0; k<3; k++)); do
+           for ((l=0; l<3; l++)); do
+               for ((m=0; m<3; m++)); do
+                   for ((n=0; n<3; n++)); do
+                       str="${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                       for ((o=0; o<3; o++)); do
+                           str+="$str"
+                           #echo "$str"
+                       done
+                       if [[ ${str:0:${#line}} == $line ]]; then
+                           ((inst+=4))
+                           found=1
+                           return
+                       fi
+                   done
+               done
+           done
+       done 
+   fi
+   if [[ "$found" == 0 ]]; then
+       for ((j=0; j<3; j++)); do
+           for ((k=0; k<3; k++)); do
+               for ((l=0; l<3; l++)); do
+                   for ((m=0; m<3; m++)); do
+                       for ((n=0; n<3; n++)); do
+                           str="${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                           for ((o=0; o<3; o++)); do
+                               str+="$str"
+                               #echo "$str"
+                           done
+                           if [[ ${str:0:${#line}} == $line ]]; then
+                               ((inst+=5))
+                               found=1
+                               return
+                           fi
+                       done
+                   done
+               done
+           done 
+       done
+   fi
+   if [[ "$found" == 0 ]]; then
+       for ((i=0; i<3; i++)); do
+           for ((j=0; j<3; j++)); do
+               for ((k=0; k<3; k++)); do
+                   for ((l=0; l<3; l++)); do
+                       for ((m=0; m<3; m++)); do
+                           for ((n=0; n<3; n++)); do
+                               str="${unique_chars:i:1}${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                               for ((o=0; o<3; o++)); do
+                                   str+="$str"
+                                   #echo "$str"
+                               done
+                               if [[ ${str:0:${#line}} == $line ]]; then
+                                   ((inst+=6))
+                                   found=1
+                                   return
+                               fi
+                           done
+                       done
+                   done
+               done 
+           done
+       done
+   fi
+   if [[ "$found" == 0 ]]; then
+       for ((h=0; h<3; h++)); do
+           for ((i=0; i<3; i++)); do
+               for ((j=0; j<3; j++)); do
+                   for ((k=0; k<3; k++)); do
+                       for ((l=0; l<3; l++)); do
+                           for ((m=0; m<3; m++)); do
+                               for ((n=0; n<3; n++)); do
+                                   str="${unique_chars:h:1}${unique_chars:i:1}${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                                   for ((o=0; o<3; o++)); do
+                                       str+="$str"
+                                       #echo "$str"
+                                   done
+                                   if [[ ${str:0:${#line}} == $line ]]; then
+                                       ((inst+=7))
+                                       found=1
+                                       return
+                                   fi
+                               done
+                           done
+                       done
+                   done 
+               done
+           done
+       done
+   fi
+   if [[ "$found" == 0 ]]; then
+       for ((g=0; g<3; g++)); do
+           for ((h=0; h<3; h++)); do
+               for ((i=0; i<3; i++)); do
+                   for ((j=0; j<3; j++)); do
+                       for ((k=0; k<3; k++)); do
+                           for ((l=0; l<3; l++)); do
+                               for ((m=0; m<3; m++)); do
+                                   for ((n=0; n<3; n++)); do
+                                       str="${unique_chars:g:1}${unique_chars:h:1}${unique_chars:i:1}${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                                       for ((o=0; o<3; o++)); do
+                                           str+="$str"
+                                           #echo "$str"
+                                       done
+                                       if [[ ${str:0:${#line}} == $line ]]; then
+                                           ((inst+=8))
+                                           found=1
+                                           return
+                                       fi
+                                   done
+                               done
+                           done
+                       done 
+                   done
+               done
+           done
+       done
+   fi
+}
+
+teststring4(){
+   local c1 c2 c3 g h i j k l m n o str found
+   c1="${unique_chars:0:1}"
+   c2="${unique_chars:1:1}"
+   c3="${unique_chars:2:1}"
+   c4="${unique_chars:3:1}"
+   str=""
+   found=0
+
+   if [[ "$found" == 0 ]]; then
+       for ((k=0; k<4; k++)); do
+           for ((l=0; l<4; l++)); do
+               for ((m=0; m<4; m++)); do
+                   for ((n=0; n<4; n++)); do
+                       str="${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                       for ((o=0; o<4; o++)); do
+                           str+="$str"
+                           #echo "$str"
+                       done
+                       if [[ ${str:0:${#line}} == $line ]]; then
+                           ((inst+=4))
+                           found=1
+                           return
+                       fi
+                   done
+               done
+           done
+       done 
+   fi
+   if [[ "$found" == 0 ]]; then
+       for ((j=0; j<4; j++)); do
+           for ((k=0; k<4; k++)); do
+               for ((l=0; l<4; l++)); do
+                   for ((m=0; m<4; m++)); do
+                       for ((n=0; n<4; n++)); do
+                           str="${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                           for ((o=0; o<4; o++)); do
+                               str+="$str"
+                               #echo "$str"
+                           done
+                           if [[ ${str:0:${#line}} == $line ]]; then
+                               ((inst+=5))
+                               found=1
+                               return
+                           fi
+                       done
+                   done
+               done
+           done 
+       done
+   fi
+   if [[ "$found" == 0 ]]; then
+       for ((i=0; i<4; i++)); do
+           for ((j=0; j<4; j++)); do
+               for ((k=0; k<4; k++)); do
+                   for ((l=0; l<4; l++)); do
+                       for ((m=0; m<4; m++)); do
+                           for ((n=0; n<4; n++)); do
+                               str="${unique_chars:i:1}${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                               for ((o=0; o<4; o++)); do
+                                   str+="$str"
+                                   #echo "$str"
+                               done
+                               if [[ ${str:0:${#line}} == $line ]]; then
+                                   ((inst+=6))
+                                   found=1
+                                   return
+                               fi
+                           done
+                       done
+                   done
+               done 
+           done
+       done
+   fi
+   if [[ "$found" == 0 ]]; then
+       for ((h=0; h<4; h++)); do
+           for ((i=0; i<4; i++)); do
+               for ((j=0; j<4; j++)); do
+                   for ((k=0; k<4; k++)); do
+                       for ((l=0; l<4; l++)); do
+                           for ((m=0; m<4; m++)); do
+                               for ((n=0; n<4; n++)); do
+                                   str="${unique_chars:h:1}${unique_chars:i:1}${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                                   for ((o=0; o<4; o++)); do
+                                       str+="$str"
+                                       #echo "$str"
+                                   done
+                                   if [[ ${str:0:${#line}} == $line ]]; then
+                                       ((inst+=7))
+                                       found=1
+                                       return
+                                   fi
+                               done
+                           done
+                       done
+                   done 
+               done
+           done
+       done
+   fi
+   if [[ "$found" == 0 ]]; then
+       for ((g=0; g<4; g++)); do
+           for ((h=0; h<4; h++)); do
+               for ((i=0; i<4; i++)); do
+                   for ((j=0; j<4; j++)); do
+                       for ((k=0; k<4; k++)); do
+                           for ((l=0; l<4; l++)); do
+                               for ((m=0; m<4; m++)); do
+                                   for ((n=0; n<4; n++)); do
+                                       str="${unique_chars:g:1}${unique_chars:h:1}${unique_chars:i:1}${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                                       for ((o=0; o<4; o++)); do
+                                           str+="$str"
+                                           #echo "$str"
+                                       done
+                                       if [[ ${str:0:${#line}} == $line ]]; then
+                                           ((inst+=8))
+                                           found=1
+                                           return
+                                       fi
+                                   done
+                               done
+                           done
+                       done 
+                   done
+               done
+           done
+       done
+   fi
+}
+
+teststring5(){
+   local c1 c2 c3 g h i j k l m n o str found
+   c1="${unique_chars:0:1}"
+   c2="${unique_chars:1:1}"
+   c3="${unique_chars:2:1}"
+   c4="${unique_chars:3:1}"
+   c5="${unique_chars:4:1}"
+   str=""
+   found=0
+
+   if [[ "$found" == 0 ]]; then
+       for ((j=0; j<5; j++)); do
+           for ((k=0; k<5; k++)); do
+               for ((l=0; l<5; l++)); do
+                   for ((m=0; m<5; m++)); do
+                       for ((n=0; n<5; n++)); do
+                           str="${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                           for ((o=0; o<5; o++)); do
+                               str+="$str"
+                               #echo "$str"
+                           done
+                           if [[ ${str:0:${#line}} == $line ]]; then
+                               ((inst+=5))
+                               found=1
+                               return
+                           fi
+                       done
+                   done
+               done
+           done 
+       done
+   fi
+   if [[ "$found" == 0 ]]; then
+       for ((i=0; i<5; i++)); do
+           for ((j=0; j<5; j++)); do
+               for ((k=0; k<5; k++)); do
+                   for ((l=0; l<5; l++)); do
+                       for ((m=0; m<5; m++)); do
+                           for ((n=0; n<5; n++)); do
+                               str="${unique_chars:i:1}${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                               for ((o=0; o<5; o++)); do
+                                   str+="$str"
+                                   #echo "$str"
+                               done
+                               if [[ ${str:0:${#line}} == $line ]]; then
+                                   ((inst+=6))
+                                   found=1
+                                   return
+                               fi
+                           done
+                       done
+                   done
+               done 
+           done
+       done
+   fi
+   if [[ "$found" == 0 ]]; then
+       for ((h=0; h<5; h++)); do
+           for ((i=0; i<5; i++)); do
+               for ((j=0; j<5; j++)); do
+                   for ((k=0; k<5; k++)); do
+                       for ((l=0; l<5; l++)); do
+                           for ((m=0; m<5; m++)); do
+                               for ((n=0; n<5; n++)); do
+                                   str="${unique_chars:h:1}${unique_chars:i:1}${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                                   for ((o=0; o<5; o++)); do
+                                       str+="$str"
+                                       #echo "$str"
+                                   done
+                                   if [[ ${str:0:${#line}} == $line ]]; then
+                                       ((inst+=7))
+                                       found=1
+                                       return
+                                   fi
+                               done
+                           done
+                       done
+                   done 
+               done
+           done
+       done
+   fi
+   if [[ "$found" == 0 ]]; then
+       for ((g=0; g<5; g++)); do
+           for ((h=0; h<5; h++)); do
+               for ((i=0; i<5; i++)); do
+                   for ((j=0; j<5; j++)); do
+                       for ((k=0; k<5; k++)); do
+                           for ((l=0; l<5; l++)); do
+                               for ((m=0; m<5; m++)); do
+                                   for ((n=0; n<5; n++)); do
+                                       str="${unique_chars:g:1}${unique_chars:h:1}${unique_chars:i:1}${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                                       for ((o=0; o<5; o++)); do
+                                           str+="$str"
+                                           #echo "$str"
+                                       done
+                                       if [[ ${str:0:${#line}} == $line ]]; then
+                                           ((inst+=8))
+                                           found=1
+                                           return
+                                       fi
+                                   done
+                               done
+                           done
+                       done 
+                   done
+               done
+           done
+       done
+   fi
+}
+
+teststring6(){
+   local c1 c2 c3 g h i j k l m n o str found
+   c1="${unique_chars:0:1}"
+   c2="${unique_chars:1:1}"
+   c3="${unique_chars:2:1}"
+   c4="${unique_chars:3:1}"
+   c5="${unique_chars:4:1}"
+   c6="${unique_chars:5:1}"
+   str=""
+   found=0
+
+   if [[ "$found" == 0 ]]; then
+       for ((i=0; i<6; i++)); do
+           for ((j=0; j<6; j++)); do
+               for ((k=0; k<6; k++)); do
+                   for ((l=0; l<6; l++)); do
+                       for ((m=0; m<6; m++)); do
+                           for ((n=0; n<6; n++)); do
+                               str="${unique_chars:i:1}${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                               for ((o=0; o<6; o++)); do
+                                   str+="$str"
+                                   #echo "$str"
+                               done
+                               if [[ ${str:0:${#line}} == $line ]]; then
+                                   ((inst+=6))
+                                   found=1
+                                   return
+                               fi
+                           done
+                       done
+                   done
+               done 
+           done
+       done
+   fi
+   if [[ "$found" == 0 ]]; then
+       for ((h=0; h<6; h++)); do
+           for ((i=0; i<6; i++)); do
+               for ((j=0; j<6; j++)); do
+                   for ((k=0; k<6; k++)); do
+                       for ((l=0; l<6; l++)); do
+                           for ((m=0; m<6; m++)); do
+                               for ((n=0; n<6; n++)); do
+                                   str="${unique_chars:h:1}${unique_chars:i:1}${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                                   for ((o=0; o<6; o++)); do
+                                       str+="$str"
+                                       #echo "$str"
+                                   done
+                                   if [[ ${str:0:${#line}} == $line ]]; then
+                                       ((inst+=7))
+                                       found=1
+                                       return
+                                   fi
+                               done
+                           done
+                       done
+                   done 
+               done
+           done
+       done
+   fi
+   if [[ "$found" == 0 ]]; then
+       for ((g=0; g<6; g++)); do
+           for ((h=0; h<6; h++)); do
+               for ((i=0; i<6; i++)); do
+                   for ((j=0; j<6; j++)); do
+                       for ((k=0; k<6; k++)); do
+                           for ((l=0; l<6; l++)); do
+                               for ((m=0; m<6; m++)); do
+                                   for ((n=0; n<6; n++)); do
+                                       str="${unique_chars:g:1}${unique_chars:h:1}${unique_chars:i:1}${unique_chars:j:1}${unique_chars:k:1}${unique_chars:l:1}${unique_chars:m:1}${unique_chars:n:1}"
+                                       for ((o=0; o<6; o++)); do
+                                           str+="$str"
+                                           #echo "$str"
+                                       done
+                                       if [[ ${str:0:${#line}} == $line ]]; then
+                                           ((inst+=8))
+                                           found=1
+                                           return
+                                       fi
+                                   done
+                               done
+                           done
+                       done 
+                   done
+               done
+           done
+       done
+   fi
+}
+
+
+while read -r line; do
+    unique_chars=""
+    q=0
+    declare -A seen=()
+    for ((i=0; i<${#line}; i++)); do
+        c="${line:i:1}"
+        if ! [[ -n "${seen[$c]}" ]] && [[ $c != '?' ]]; then
+            seen[$c]=1
+            unique_chars+="$c"
+        fi
+        if [[ $c == '?' ]]; then
+            ((q++))
+        fi
+    done
+
+    chars=$(( ${#line} - q ))
+#        printf "%s     \tlen: %s, uc: %s %s, \tq's: %s\n" "$line" "${#line}" "${#unique_chars}" "$unique_chars" "$q"
+
+
+    case ${#unique_chars} in
+        0 | 1)
+            ((inst++))
+            ;;
+        2)
+            teststring2
+            ;;
+        3)
+            teststring3
+            ;;
+        4)
+            teststring4
+            ;;
+        5)
+            teststring5
+            ;;
+        6)
+            teststring6
+            ;;
+        *)
+            echo "maybe later..."
+            ;;
+    esac
+
+#    echo "$inst instructions"
+done
+
+echo "$inst"

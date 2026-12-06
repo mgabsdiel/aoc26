@@ -1,0 +1,107 @@
+#!/bin/env bash
+
+x=0
+y=0
+width=0
+height=0
+declare -A grid=()
+squares=0
+
+display_grid() {
+    local x y c key
+    for ((y=0; y < height; y++)); do
+        for ((x=0; x < width; x++)); do
+            key="$y $x"
+            c=${grid[$key]}
+            printf "%s" "$c"
+        done
+        echo
+    done
+    }
+
+check_rotated_sqare() {
+    local y=$1
+    local x=$2
+    local y1=$3
+    local x1=$4
+
+    echo "found $y $x $y1 $x1"
+    
+    local key1="$((y+x1-x)) $((x+y-y1))"
+    local key2="$((x1-x+y1)) $((y-y1+x1))"
+    
+    echo "key1: $key1 key2: $key2"
+
+    local c1=${grid[$key1]}
+    local c2=${grid[$key2]}
+
+    if [[ $c1 == '#' && $c2 == '#' ]]; then
+        ((squares++))
+        echo "--- rotated square found $squares"
+    fi
+    
+}
+
+find_squares() {
+    local y=$1
+    local x=$2
+    local i=0
+#    echo "find squares: $x $y $max"
+
+    for ((i=1; i < $width; i++)); do
+        echo
+        echo "we are at $y $x i=$i"
+        key1="$y $((x + i))"
+        key2="$((y + i)) $x"
+        key3="$((y + i)) $((x + i))"
+        
+        if [[ $i > 1 ]]; then
+            rf="$((width - x))"
+            if [[ $i -gt $rf ]]; then xy=$((i - rf)); else xy=1; fi
+            for ((; xy < i; xy++)); do
+                if [[ $((i-xy)) -gt 0 ]]; then 
+                    keyrotate="$((y + xy)) $((x + i - xy))"
+                    if [[ ${grid[$keyrotate]} == '#' ]]; then
+                        check_rotated_sqare $y $x $((y + xy)) $((x + i - xy))
+                    fi
+                fi 
+            done
+        fi
+
+        local c1=${grid[$key1]}
+        local c2=${grid[$key2]}
+        local c3=${grid[$key3]}
+
+        if [[ $c1 == '#' && $c2 == '#' && $c3 == '#' ]]; then
+            ((squares++))
+            echo "--- square found $squares"
+        fi
+
+    done
+}
+
+while read -r line; do
+    width=${#line}
+    x=0
+    for ((i=0; i<${#line}; i++)); do
+        s=${line:i:1}
+        grid[$x $y]=$s
+        ((x++))
+    done
+    ((y++))
+
+done
+height=$y
+
+# display_grid
+
+for ((h=0; h < $height; h++)); do
+    for ((w=0; w < $width; w++)); do
+        key="$h $w"
+        if [[ ${grid[$key]} == '#' ]]; then
+            find_squares $h $w
+        fi
+    done
+done
+
+echo $squares

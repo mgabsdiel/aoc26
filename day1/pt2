@@ -1,0 +1,19 @@
+#!/bin/env bash
+
+sort $1 | uniq -c | sort -k1,1n > sorted.txt
+
+    {
+        read -r line1
+        read -r line2
+        read -r line3
+
+    } < sorted.txt
+
+
+printf "%s\n%s\n%s\n" "$line1" "$line2" "$line3"
+
+id1="${line1:2}"
+id2="${line2:2}"
+id3="${line3:2}"
+
+echo "$((id1*id2*id3))"

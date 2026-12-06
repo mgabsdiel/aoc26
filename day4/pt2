@@ -1,0 +1,51 @@
+#!/bin/env bash
+
+unique_chars="roybgv"
+instructions=6
+match=0
+
+try_pattern(){
+    for ((i=0; i<${#barcode}; i++)); do
+        if [[ ${pattern:i:1} != ${barcode:i:1} && ${pattern:i:1} != '?' ]]; then
+            return
+        fi
+    done
+    match=1
+}
+
+update_pattern(){
+    for ((i=0; i<${#barcode}; i++)); do
+        if [[ ${pattern:i:1} == '?' ]]; then
+            pattern="${pattern:0:i}${barcode:i:1}${pattern:i+1}"
+        fi
+    done
+}
+
+while read -r line; do
+    barcode+="$line"
+done
+
+while [[ $instructions -le ${#barcode} ]] ; do
+
+    pattern="${barcode:0:instructions}"
+
+    echo "looping pattern: $pattern"
+
+    while [[ ${#pattern} -lt ${#barcode} ]]; do
+        pattern+="$pattern"
+    done
+
+    pattern="${pattern:0:${#barcode}}"
+
+    try_pattern
+    
+    (( $match == 1 )) && update_pattern
+
+    if [[ $pattern == $barcode ]]; then
+        echo "instructions: $instructions"
+        exit
+    fi
+
+    ((instructions++))
+
+done
