@@ -1,0 +1,102 @@
+#!/bin/env bash
+
+mapfile -t -d ' ' buttons
+combinations=0
+declare -A seen 
+display=0
+nums=()
+all=()
+o=0
+
+push(){
+    local m d a b
+    local button=$1
+
+    case $button in
+        [0-9])
+            if [[ $display == 0 ]]; then
+                display="$button"
+            else
+                display="$display$button"
+            fi
+            ;;
+        \**)
+            m="${button:1}"
+            display="$((display * m))"
+            ;;
+        /*)
+            d="${button:1}"
+            display="$((display / d))"
+            ;;
+        ?-\>?)
+            a="${button:0:1}"
+            b="${button:3:1}"
+            display="${display//$a/$b}"
+            ;;
+        oct)
+            printf -v o "%o" "$display" 
+            display="$o"
+            ;;
+        bksp)
+            if [[ ${#display} == 1 ]]; then
+                display=0
+            else
+                display="${display%?}"
+            fi
+            ;;
+        none)
+            ;;
+    esac
+
+    printf "\t%s:\t%s\n" "$display" "$button"
+    all+=("$display")
+
+    if [[ $2 == 3 ]]; then
+        display=0
+        printf "\t%s\n" "$display"
+    fi
+}
+
+for ((i=0; i<${#buttons[@]}; i++)); do
+    buttons[i]="${buttons[i]/[\[]/}"
+    buttons[i]="${buttons[i]/[\]]/}"
+    buttons[i]="${buttons[i]/$'\n'/}"
+done
+echo "${buttons[@]}"
+
+for ((i=0; i<${#buttons[@]}; i++)); do
+    echo "${#buttons[i]} ${buttons[i]}"
+    if [[ ${#buttons[i]} == 1 ]]; then
+        n="${buttons[i]}"
+        nums+=("$n")
+    fi
+done
+
+buttons+=("none") #add a "nothing" button
+#first button should be a number --> doesnt work with only numbers on first push :(
+
+for ((nu=0; nu<${#buttons[@]}; nu++)); do
+    for ((btn=0;btn<${#buttons[@]}; btn++)); do
+        for ((bn=0;bn<${#buttons[@]}; bn++)); do
+            button="${buttons[nu]}"
+            button1="${buttons[btn]}"
+            button2="${buttons[bn]}"
+            push "$button" "1"
+            push "$button1" "2"
+            push "$button2" "3"
+        done
+    done
+done
+
+for entry in "${all[@]}"; do
+    seen["$entry"]=1
+done
+
+unique=("${!seen[@]}")
+printf "%s\n" "${unique[@]}" | sort -n
+
+for ((i=0; i<${#unique[@]}; i++)); do
+    combinations="$((combinations + ${unique[i]}))"
+done
+
+echo "$combinations"
