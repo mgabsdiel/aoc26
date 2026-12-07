@@ -1,0 +1,5 @@
+#!/bin/env bash
+
+totry=(0)
+echo "${#totry[@]}"
+echo "${totry[0]}"

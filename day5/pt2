@@ -1,0 +1,95 @@
+#!/bin/env bash
+
+mapfile -t -d ' ' buttons
+combinations=0
+declare -A seen 
+display=0
+all=()
+o=0
+temp=0
+totry=(0)
+
+push(){
+    local m d a b
+    local button=$2
+    local display=$1
+
+    case $button in
+        [0-9])
+            if [[ $display == 0 ]]; then
+                display="$button"
+            else
+                temp="$display$button"
+                [[ ${#temp} < 5 ]] && display="$temp"
+            fi
+            ;;
+        \**)
+            m="${button:1}"
+            temp="$((display * m))"
+            [[ ${#temp} < 5 ]] && display="$temp"
+            ;;
+        /*)
+            d="${button:1}"
+            display="$((display / d))"
+            ;;
+        ?-\>?)
+            a="${button:0:1}"
+            b="${button:3:1}"
+            display="${display//$a/$b}"
+            ;;
+        oct)
+            printf -v o "%o" "$display" 
+            temp="$o"
+            [[ ${#temp} < 5 ]] && display="$temp"
+            ;;
+        bksp)
+            if [[ ${#display} == 1 ]]; then
+                display=0
+            else
+                display="${display%?}"
+            fi
+            ;;
+    esac
+
+    printf "\t%s:\t%s\n" "$display" "$button"
+
+    REPLY=$display
+
+}
+
+push_button(){
+    local start=$1
+    local button num
+    for button in "${buttons[@]}"; do
+        num=${| push "$start" "$button"; }
+
+        if [[ -n $num && -z ${seen[$num]} ]]; then
+            seen[$num]=1
+            totry+=("$num")
+        fi
+    done
+}
+
+for ((i=0; i<${#buttons[@]}; i++)); do
+    buttons[i]="${buttons[i]/[\[]/}"
+    buttons[i]="${buttons[i]/[\]]/}"
+    buttons[i]="${buttons[i]/$'\n'/}"
+done
+
+echo "${buttons[@]}"
+
+while (( ${#totry[@]} > 0 )); do
+    i=${totry[0]}
+    unset 'totry[0]'
+    totry=("${totry[@]}")
+    push_button "$i"
+done
+
+unique=("${!seen[@]}")
+printf "%s\n" "${unique[@]}" | sort -n
+
+for ((i=0; i<${#unique[@]}; i++)); do
+    combinations="$((combinations + ${unique[i]}))"
+done
+
+echo "$combinations"
