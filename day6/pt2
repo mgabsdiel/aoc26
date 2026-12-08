@@ -1,0 +1,221 @@
+#!/bin/env bash
+
+search_coordinates(){
+    for coord in "$@"; do
+        arg+=("$coord")
+    done
+
+    for key in "${!grid[@]}"; do
+        for j in "${arg[@]}"; do
+            if [[ "${grid[$key]}" == "$j" ]]; then
+                tmp="${grid[$key]}"
+                coordinates[$tmp]="$key"
+            fi
+        done
+        if [[ ${#coordinates[@]} == ${#arg[@]} ]]; then
+            return
+        fi
+    done
+}
+
+search_outside(){
+    echo "search_outside $1"
+
+    for key in "${!is_outside[@]}"; do
+        IFS=',' read -ra content <<< "${is_outside[$key]}"
+
+        local n="${#content[@]}"
+        for ((i=0; i<$n ; i++)); do
+            if [[ ${content[i]} == $1 ]]; then
+                echo "found light with id: $key"
+                unset 'is_outside[$key]'
+                grid[$xy]="$key"
+                return
+            fi
+        done
+    done
+}
+
+search_inside(){
+    echo "search_inside $1 $2"
+
+    for key in "${!is_inside[@]}"; do
+        IFS=',' read -ra content <<< "${is_inside[$key]}"
+        local found=0
+
+#        echo "try: $key ids: ${content[@]}"
+
+        local n="${#content[@]}"
+        for ((i=0; i<$n ; i++)); do
+            if [[ ${content[i]} == $1 ]]; then
+                ((found++))
+            elif [[ ${content[i]} == $2 ]]; then
+                ((found++))
+            fi
+        done
+
+        if (( found == 2 )); then
+            echo "found light with id: $key"
+            unset 'is_inside[$key]'
+            local found=0
+            grid[$xy]="$key"
+            return
+        fi
+    done
+}
+
+search_corner(){
+    echo "search_corner $1"
+
+    for key in "${!is_corner[@]}"; do
+        IFS=',' read -ra content <<< "${is_corner[$key]}"
+
+#        echo "try: $key ids: ${content[@]}"
+
+        local n="${#content[@]}"
+        for ((i=0; i<$n ; i++)); do
+            if [[ ${content[i]} == $1 ]]; then
+                echo "found light with id: $key"
+                unset 'is_corner[$key]'
+                grid[$xy]="$key"
+                return
+            fi
+        done
+    done
+}
+
+fill_grid(){
+
+    first=$1
+
+    IFS=',' read -ra content <<< "${is_corner[$first]}"
+
+    c1="${content[0]}"
+    c2="${content[1]}"
+
+    unset 'is_corner[$first]'
+    
+    for ((y=0; y<gridsize; y++)); do
+        for ((x=0; x<gridsize; x++)); do
+            if [[ $x == 0 && $y == 0 ]]; then #skip the top left entry
+                x=1
+            fi
+            xy="$x $y"
+
+            if [[ $x == 0 && $y == $((gridsize-1)) ]] || [[ $x == $((gridsize-1)) && $y == $((gridsize-1)) ]]; then
+                s1="$x $((y-1))"
+                c1="${grid[$s1]}"
+                search_corner "$c1"
+                continue
+            elif [[ $x == $((gridsize-1)) && $y == 0 ]]; then
+                s1="$((x-1)) $y"
+                c1="${grid[$s1]}"
+                search_corner "$c1"
+                continue
+            elif [[ $x == 0 || $x == $((gridsize-1)) ]] && [[ $y > 0 || $y < $((gridsize-1)) ]]; then
+                s1="$x $((y-1))" 
+                c1="${grid[$s1]}"
+                search_outside "$c1"
+                continue
+            elif [[ $y == 0 || $y == $((gridsize-1)) ]] && [[ $x > 0 || $x < $((gridsize-1)) ]]; then
+                s1="$((x-1)) $y"
+                c1="${grid[$s1]}"
+                search_outside "$c1"
+                continue
+            else
+                s1="$x $((y-1))"
+                s2="$((x-1)) $y"
+                c1="${grid[$s1]}"
+                c2="${grid[$s2]}"
+                search_inside "$c1" "$c2"
+            fi
+
+        done
+    done
+}
+
+declare -A conns
+declare -A ids
+
+while read -r line; do
+    IFS=- read -r light con <<< "$line"
+#    ids[$light]+=" ${con[*]}"
+    lights=${line//[-,]/' '}
+    read -ra inst <<< "$lights"
+
+# count the id's and complete every id's connections
+
+    n=${#inst[@]}
+    echo "[ ${inst[@]} ]"
+    for ((i=0; i<${#inst[@]}; i++)); do
+        s=${inst[i]}
+        if (( i == 0 )); then
+            (( conns[$s]+=(n - 1) ))
+            if [[ -z ${ids[${inst[i]}]} ]]; then
+                ids[${inst[i]}]="$con"
+            else
+                ids[${inst[i]}]+=",$con"
+            fi
+            echo "$s: ${conns[$s]}"
+        else
+            ((conns[$s]++))
+            if [[ -z ${ids[${inst[i]}]} ]]; then
+                ids[${inst[i]}]="${inst[0]}"
+            else
+                ids[${inst[i]}]+=",${inst[0]}"
+            fi
+            echo "$s: ${conns[$s]}"
+        fi
+    done
+done
+
+# declare -p ids
+
+# sort the pieces
+
+declare -A is_corner
+declare -A is_outside
+declare -A is_inside
+
+for key in "${!conns[@]}"; do
+    if [[ "${conns[$key]}" == 2 ]]; then
+        is_corner[$key]="${ids[$key]}"
+        unset 'ids[$key]'
+    elif [[ "${conns[$key]}" == 3 ]]; then
+        is_outside[$key]="${ids[$key]}"
+        unset 'ids[$key]'
+    elif [[ "${conns[$key]}" == 4 ]]; then
+        is_inside[$key]="${ids[$key]}"
+        unset 'ids[$key]'
+    fi
+done
+
+# grid
+declare -A grid
+gridsize=$(awk -v n="${#conns[@]}" 'BEGIN { print sqrt(n) }')
+x=0
+y=0
+xy="$x $y"
+
+# get the first corner
+for key in "${!is_corner[@]}"; do
+    corner+=( "$key" )
+done
+
+startkey="${corner[$startcorner]}"
+
+startcorner=0
+grid[$xy]=${corner[$startcorner]}
+fill_grid "${corner[$startcorner]}"
+
+declare -A coordinates
+search_coordinates 1 2 3 "2026"
+declare -p coordinates
+
+#The light with ID 1 goes at coordinates 47,30.
+#The light with ID 2 goes at coordinates 29,59.
+#The light with ID 3 goes at coordinates 56,35.
+
+#relatives: ID 1    0,0
+#           ID 2  -18,29
+#           ID 3    9,5
