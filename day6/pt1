@@ -1,0 +1,105 @@
+#!/bin/env bash
+
+declare -A conns
+declare -A ids
+
+while read -r line; do
+    IFS=- read -r light con <<< "$line"
+#    ids[$light]+=" ${con[*]}"
+    lights=${line//[-,]/' '}
+    read -ra inst <<< "$lights"
+
+    n=${#inst[@]}
+    echo "${inst[@]}"
+    for ((i=0; i<${#inst[@]}; i++)); do
+        s=${inst[i]}
+        if (( i == 0 )); then
+            (( conns[$s]+=(n - 1) ))
+            if [[ -z ${ids[${inst[i]}]} ]]; then
+                ids[${inst[i]}]="$con"
+            else
+                ids[${inst[i]}]+=",$con"
+            fi
+            echo "$s: ${conns[$s]}"
+        else
+            ((conns[$s]++))
+            if [[ -z ${ids[${inst[i]}]} ]]; then
+                ids[${inst[i]}]="${inst[0]}"
+            else
+                ids[${inst[i]}]+=",${inst[0]}"
+            fi
+            echo "$s: ${conns[$s]}"
+        fi
+    done
+done
+
+# declare -p ids
+
+for key in "${!conns[@]}"; do
+    if [[ "${conns[$key]}" == 2 ]]; then
+        corner="$key"
+        echo "corner-piece found! no: $key"
+        break
+    fi
+done
+
+gridsize=$(awk -v n="${#conns[@]}" 'BEGIN { print sqrt(n) }')
+
+for key in "${!conns[@]}"; do
+    if [[ "${conns[$key]}" == [23] ]]; then
+        unset 'conns[$key]'
+    fi
+done
+
+# get the lights on the grid 
+
+declare -A grid
+x=0
+y=0
+xy="$x $y"
+
+IFS=',' read -ra content <<< "${ids[$corner]}"
+echo "inside $corner: ${content[@]}"
+
+c1="${content[0]}"
+c2="${content[1]}"
+
+grid[$xy]=$corner
+for ((x=1; x<( gridsize / 2 + 1 ); x++)); do
+    xy="$x $y"
+    ((y++))
+
+    echo "search: $c1 $c2"
+
+    for key in "${!conns[@]}"; do
+        IFS=',' read -ra content <<< "${ids[$key]}"
+        found=0
+
+#        echo "try: $key ids: ${content[@]}"
+
+        n="${#content[@]}"
+        for ((i=0; i<$n ; i++)); do
+            if (( ${content[i]} == $c1 )); then
+                ((found++))
+                unset 'content[i]'
+            elif (( ${content[i]} == $c2 )); then
+                ((found++))
+                unset 'content[i]'
+            fi
+        done
+
+        if (( found == 2 )); then
+            echo "found light with id: $key"
+            unset 'conns[$key]'
+            found=0
+            content=("${content[@]}")
+            c1="${content[0]}"
+            c2="${content[1]}"
+            echo "new corner: ${content[@]}"
+            grid[$xy]="$key"
+            break
+        fi
+    done
+done
+
+echo "${grid[$xy]}"
