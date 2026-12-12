@@ -6,11 +6,12 @@ is_between_re='^([A-Z]+) is between ([A-Z]+) and ([A-Z]+)$'
 
 declare -A locations=()
 declare -A from=()
+declare -A from_rev=()
 declare -A between=()
-total=0
+declare -A between_rev=()
+declare -A is_alias=()
 
 while read -r line; do
-    ((total++))
     if [[ $line =~ $is_at_re ]]; then
         name=${BASH_REMATCH[1]}
         x=${BASH_REMATCH[2]}
@@ -22,23 +23,162 @@ while read -r line; do
         dy=${BASH_REMATCH[3]}
         _from=${BASH_REMATCH[4]}
         from[$name]="$dx $dy $_from"
+        xd=$((dx*-1))
+        yd=$((dy*-1))
+        from_rev[$_from]="$xd $yd $name"
     elif [[ $line =~ $is_between_re ]]; then
         name=${BASH_REMATCH[1]}
         p1=${BASH_REMATCH[2]}
         p2=${BASH_REMATCH[3]}
         between[$name]="$p1 $p2"
+        between_rev[$name]="$p2 $p1"
     else
         echo "nothing compares to you... bad line: $line"
         exit 69
     fi
 done
 
+# get aliases
+
+for name in "${!locations[@]}"; do
+    read -r x y <<< "${locations[$name]}"
+
+    for _name in "${!locations[@]}"; do
+        read -r _x _y  <<< "${locations[$_name]}"
+        [[ $name == "$_name" ]] && continue
+
+        if [[ $x == "$_x" && $y == "$_y" ]]; then
+            is_alias[$name]="$_name"
+            is_alias[$_name]="$name"
+            echo "added location alias: $name and $_name"
+        fi
+    done
+done
+
+for name in "${!from[@]}"; do
+    read -r dx dy _from <<< "${from[$name]}"
+
+    for _name in "${!from[@]}"; do
+        read -r xd yd _from_ <<< "${from[$_name]}"
+        [[ $name == "$_name" ]] && continue
+
+        if [[ $dx == "$xd" && $dy == "$yd" && $_from == "$_from_" ]]; then
+            is_alias[$name]="$_name"
+            is_alias[$_name]="$name"
+            echo "added from alias: $name and $_name"
+        fi
+    done
+done
+
+for name in "${!from_rev[@]}"; do
+    read -r dx dy _from <<< "${from_rev[$name]}"
+
+    for _name in "${!from_rev[@]}"; do
+        read -r xd yd _from_ <<< "${from_rev[$_name]}"
+        [[ $name == "$_name" ]] && continue
+
+        if [[ $dx == "$xd" && $dy == "$yd" && $_from == "$_from_" ]]; then
+            is_alias[$name]="$_name"
+            is_alias[$_name]="$name"
+            echo "added from_rev alias: $name and $_name"
+        fi
+    done
+done
+
+for name in "${!between[@]}"; do
+    read -r locB locC <<< "${between[$name]}"
+
+    for _name in "${!between[@]}"; do
+        read -r locB2 locC2 <<< "${between[$_name]}"
+        if [[ $name == "$_name" && $locB != "$locB2" && $locC == "$locC2" ]]; then
+            is_alias[$locB]="$locB2"
+            is_alias[$locB2]="$locB"
+            echo "added between alias: B: $locB and B2: $locB2"
+        elif [[ $name == "$_name" && $locB == "$locB2" && $locC != "$locC2" ]]; then
+            is_alias[$locC]="$locC2"
+            is_alias[$locC2]="$locC"
+            echo "added between alias: C: $locC and C2: $locC2"
+        fi
+
+        if [[ $locB == "$locB2" && $locC == "$locC2" ]] || [[ $locB == "$locC2" && $locC == "$locB2" ]]; then
+            is_alias[$name]="$_name"
+            is_alias[$_name]="$name"
+            echo "added between alias: $name and $_name"
+        fi
+    done
+done
+
+for name in "${!between_rev[@]}"; do
+    read -r locB locC <<< "${between_rev[$name]}"
+
+    for _name in "${!between_rev[@]}"; do
+        read -r locB2 locC2 <<< "${between_rev[$_name]}"
+        [[ $name == "$_name" ]] && continue
+
+#     there is no such alias!
+#        if [[ $name == "$_name" && $locB != "$locB2" && $locC == "$locC2" ]]; then
+#            is_alias[$locB]="$locB2"
+#            is_alias[$locB2]="$locB"
+#            echo "added between_rev alias: B: $locB and B2: $locB2"
+#        elif [[ $name == "$_name" && $locB == "$locB2" && $locC != "$locC2" ]]; then
+#            is_alias[$locC]="$locC2"
+#            is_alias[$locC2]="$locC"
+#            echo "added between_rev alias: C: $locC and C2: $locC2"
+#        fi
+
+        if [[ $locB == "$locB2" && $locC == "$locC2" ]] || [[ $locB == "$locC2" && $locC == "$locB2" ]]; then
+            is_alias[$name]="$_name"
+            is_alias[$_name]="$name"
+            echo "added between_rev alias: $name and $_name"
+        fi
+    done
+done
+
 while true; do
-    echo "${#locations[@]} known locations of $total"
+    prev="(( ${#locations[@]} + ${#from[@]} + ${#from_rev[@]} + ${#between[@]} + ${#between_rev[@]} + ${#alias[@]} ))"
 
-    updated=false
+    for name in "${!is_alias[@]}"; do
+        read -r _from <<< "${is_alias[$name]}"
 
-    #calculate from
+        # check if the location is already known
+        loc="${locations[$_from]}"
+        if [[ -n $loc ]]; then
+            locations[$name]="$loc"
+            echo "alias-location found: $name $loc"
+            unset 'is_alias[$name]'
+            continue
+        fi
+        loc="${from[$_from]}"
+        if [[ -n $loc ]]; then
+            from[$name]="$loc"
+            echo "alias added to from: $name $loc"
+            unset 'is_alias[$name]'
+            continue
+        fi
+        loc="${from_rev[$_from]}"
+        if [[ -n $loc ]]; then
+            from_rev[$name]="$loc"
+            echo "alias added to from_rev: $name $loc"
+            unset 'is_alias[$name]'
+            continue
+        fi
+        loc="${between[$_from]}"
+        if [[ -n $loc ]]; then
+            between[$name]="$loc"
+            echo "alias added to between: $name $loc"
+            unset 'is_alias[$name]'
+            continue
+        fi
+        loc="${between_rev[$_from]}"
+        if [[ -n $loc ]]; then
+            between_rev[$name]="$loc"
+            echo "alias added to between_rev: $name $loc"
+            unset 'is_alias[$name]'
+            continue
+        fi
+        
+    done
+
     for name in "${!from[@]}"; do
         read -r dx dy _from <<< "${from[$name]}"
 
@@ -51,73 +191,236 @@ while true; do
         ((y+=dy))
 
         locations[$name]="$x $y"
+        echo "from location found: $_from $x $y"
         unset 'from[$name]'
+    done
 
-        updated=true
+    for name in "${!from_rev[@]}"; do
+        read -r dx dy _from <<< "${from_rev[$name]}"
+
+        # check if the location is already known
+        loc="${locations[$_from]}"
+        [[ -n $loc ]] || continue
+
+        read -r x y <<< "$loc"
+        ((x+=dx))
+        ((y+=dy))
+
+        locations[$name]="$x $y"
+        echo "reverse location found: $_from $x $y"
+        unset 'from_rev[$name]'
     done
 
     #calculate between
     for name in "${!between[@]}"; do
         read -r p1 p2 <<< "${between[$name]}"
 
+        loc0="${locations[$name]}"
         loc1="${locations[$p1]}"
         loc2="${locations[$p2]}"
-        [[ -n $loc1 && -n $loc2 ]] || continue
+        if [[ -z $loc0 && -n $loc1 && -n $loc2 ]]; then
 
-        read -r x1 y1 <<< "$loc1"
-        read -r x2 y2 <<< "$loc2"
+            # A == 3212,6714
+            # B ==  3206,6707
+            # C == 3218,6721
 
-        ((dx=x1-x2))
-        ((dy=y1-y2))
+            # A = (B + C) / 2
+            # B = 2A - C
+            # C = 2A - B
 
-        dx="${dx#-}"
-        dy="${dy#-}"
+            read -r x1 y1 <<< "$loc1"
+            read -r x2 y2 <<< "$loc2"
 
-        ((dx/=2))
-        ((dy/=2))
+            x=$(( (x1+x2) / 2 ))
+            y=$(( (y1+y2) / 2 ))
 
-        if ((x1>x2)); then
-            ((x=x1-dx))
-        else
-            ((x=x2-dx))
+            locations[$name]="$x $y"
+            echo "between found: $name $x $y"
+
+        elif [[ -n $loc0 && -z $loc1 && -n $loc2 ]]; then
+
+            read -r x1 y1 <<< "$loc0"
+            read -r x2 y2 <<< "$loc2"
+            
+            x3=$((2*x1-x2))
+            y3=$((2*y1-y2))
+
+            locations[$name]="$x3 $y3"
+            echo "between calculated(B): $name $x3 $y3"
+            unset 'between[$name]'
+
+        elif [[ -n $loc0 && -n $loc1 && -z $loc2 ]]; then
+
+            read -r x1 y1 <<< "$loc0"
+            read -r x2 y2 <<< "$loc1"
+            
+            x3=$((2*x1-x2))
+            y3=$((2*y1-y2))
+
+            locations[$name]="$x3 $y3"
+            echo "between calculated(C): $name $x3 $y3"
+            unset 'between[$name]'
+
         fi
-        if ((y1>y2)); then
-            ((y=y1-dy))
-        else
-            ((y=y2-dy))
-        fi
-
-        locations[$name]="$x $y"
-        unset 'between[$name]'
-
-        updated=true
+ 
     done
-    $updated || break
+
+    for name in "${!between_rev[@]}"; do
+        read -r p1 p2 <<< "${between_rev[$name]}"
+
+        loc0="${locations[$name]}"
+        loc1="${locations[$p1]}"
+        loc2="${locations[$p2]}"
+        if [[ -z $loc0 && -n $loc1 && -n $loc2 ]]; then
+
+            read -r x1 y1 <<< "$loc1"
+            read -r x2 y2 <<< "$loc2"
+
+            x=$(( (x1+x2) / 2 ))
+            y=$(( (y1+y2) / 2 ))
+
+            locations[$name]="$x $y"
+            echo "between_rev found: $name $x $y"
+
+        elif [[ -n $loc0 && -z $loc1 && -n $loc2 ]]; then
+
+            read -r x1 y1 <<< "$loc0"
+            read -r x2 y2 <<< "$loc2"
+            
+            x3=$((2*x1-x2))
+            y3=$((2*y1-y2))
+
+            locations[$name]="$x3 $y3"
+            echo "between_rev calculated(B): $name $x3 $y3"
+            unset 'between_rev[$name]'
+
+        elif [[ -n $loc0 && -n $loc1 && -z $loc2 ]]; then
+
+            read -r x1 y1 <<< "$loc0"
+            read -r x2 y2 <<< "$loc1"
+            
+            x3=$((2*x1-x2))
+            y3=$((2*y1-y2))
+
+            locations[$name]="$x3 $y3"
+            echo "between_rev calculated(C): $name $x3 $y3"
+            unset 'between_rev[$name]'
+
+        fi
+ 
+    done
+
+    for name in "${!between[@]}"; do
+        loc="${from[$name]}"
+        if [[ -n $loc ]]; then
+            read -r p1 p2 <<< "${between[$name]}"
+            read -r dx dy _from <<< "${from[$name]}"
+            if [[ $_from == "$p1" ]]; then
+                echo "found a reference from between in from: $name"
+                [[ -n ${from[$p2]} ]] && echo "from[$p2] already set!! overwriting..."
+                from[$p2]="$dx $dy $name"
+                [[ -n ${from_rev[$name]} ]] && echo "from_rev[$name] already set!! overwriting..."
+                from_rev[$name]="$((-dx)) $((-dy)) $p2"
+            elif [[ $_from == "$p2" ]]; then
+                echo "found a reference from between in from: $name"
+                [[ -n ${from[$p1]} ]] && echo "from[$p1] already set!! overwriting..."
+                from[$p1]="$dx $dy $name"
+                [[ -n ${from_rev[$name]} ]] && echo "from_rev[$name] already set!! overwriting..."
+                from_rev[$name]="$((-dx)) $((-dy)) $p1"
+            fi
+        fi
+    done
+
+    for name in "${!between_rev[@]}"; do
+        loc="${from[$name]}"
+        if [[ -n $loc ]]; then
+            read -r p1 p2 <<< "${between_rev[$name]}"
+            read -r dx dy _from <<< "${from[$name]}"
+            if [[ $_from == "$p1" ]]; then
+                echo "found a reference from between_rev in from: $name"
+                [[ -n ${from[$p2]} ]] && echo "from[$p2] already set!! overwriting..."
+                from[$p2]="$dx $dy $name"
+                [[ -n ${from_rev[$name]} ]] && echo "from_rev[$name] already set!! overwriting..."
+                from_rev[$name]="$((-dx)) $((-dy)) $p2"
+            elif [[ $_from == "$p2" ]]; then
+                echo "found a reference from between_rev in from: $name"
+                [[ -n ${from[$p1]} ]] && echo "from[$p1] already set!! overwriting..."
+                from[$p1]="$dx $dy $name"
+                [[ -n ${from_rev[$name]} ]] && echo "from_rev[$name] already set!! overwriting..."
+                from_rev[$name]="$((-dx)) $((-dy)) $p1"
+            fi
+        fi
+    done
+
+    for name in "${!between[@]}"; do
+        loc="${from_rev[$name]}"
+        if [[ -n $loc ]]; then
+            read -r p1 p2 <<< "${between[$name]}"
+            read -r dx dy _from <<< "${from_rev[$name]}"
+            if [[ $_from == "$p1" ]]; then
+                echo "found a reference from between in from_rev: $name"
+                [[ -n ${from[$p2]} ]] && echo "from_rev[$p2] already set!! overwriting..."
+                from_rev[$p2]="$dx $dy $name"
+                [[ -n ${from_rev[$name]} ]] && echo "from[$name] already set!! overwriting..."
+                from[$name]="$((-dx)) $((-dy)) $p2"
+            elif [[ $_from == "$p2" ]]; then
+                echo "found a reference from between in from_rev: $name"
+                [[ -n ${from[$p1]} ]] && echo "from_rev[$p1] already set!! overwriting..."
+                from_rev[$p1]="$dx $dy $name"
+                [[ -n ${from_rev[$name]} ]] && echo "from[$name] already set!! overwriting..."
+                from[$name]="$((-dx)) $((-dy)) $p1"
+            fi
+        fi
+    done
+
+    for name in "${!between_rev[@]}"; do
+        loc="${from_rev[$name]}"
+        if [[ -n $loc ]]; then
+            read -r p1 p2 <<< "${between_rev[$name]}"
+            read -r dx dy _from <<< "${from_rev[$name]}"
+            if [[ $_from == "$p1" ]]; then
+                echo "found a reference from between_rev in from_rev: $name"
+                [[ -n ${from[$p2]} ]] && echo "from_rev[$p2] already set!! overwriting..."
+                from_rev[$p2]="$dx $dy $name"
+                [[ -n ${from_rev[$name]} ]] && echo "from[$name] already set!! overwriting..."
+                from[$name]="$((-dx)) $((-dy)) $p2"
+            elif [[ $_from == "$p2" ]]; then
+                echo "found a reference from between_rev in from_rev: $name"
+                [[ -n ${from[$p1]} ]] && echo "from_rev[$p1] already set!! overwriting..."
+                from_rev[$p1]="$dx $dy $name"
+                [[ -n ${from_rev[$name]} ]] && echo "from[$name] already set!! overwriting..."
+                from[$name]="$((-dx)) $((-dy)) $p1"
+            fi
+        fi
+    done
+
+    post="(( ${#locations[@]} + ${#from[@]} + ${#from_rev[@]} + ${#between[@]} + ${#between_rev[@]} + ${#alias[@]} ))"
+
+    echo "found $post locations"
+
+    if [[ $prev == "$post" ]]; then
+        echo "no updates this round!"
+        break
+    fi
+
 done
 
-declare -A same=()
-
-for name in "${!from[@]}"; do
-    read -r dx dy _from <<< "${from[$name]}"
-
-    same[$_from]+="$name"
-done
-
-echo "----- LOCATIONS -----"
-for name in "${!locations[@]}"; do
-    echo "$name"
-done
-echo "----- FROM -----"
-for name in "${!from[@]}"; do
-    echo "$name"
-done
-echo "----- BETWEEN -----"
-for name in "${!between[@]}"; do
-    echo "$name"
-done
-echo "----- SAME -----"
-for name in "${!same[@]}"; do
-    echo "$name ${same[$name]}"
-done
+#echo "----- FROM -----"
+#for name in "${!from[@]}"; do
+#    echo "$name ${from[$name]}"
+#done
+#echo "----- FROM REV -----"
+#for name in "${!from_rev[@]}"; do
+#    echo "$name"
+#done
+#echo "----- BETWEEN -----"
+#for name in "${!between[@]}"; do
+#    echo "$name ${between[$name]}"
+#done
+#echo "----- ALIAS -----"
+#for name in "${!is_alias[@]}"; do
+#    echo "$name ${is_alias[$name]}"
+#done
 echo
 echo "SHOVEL: ${locations[SHOVEL]}"
+echo "X: ${locations[X]}"
