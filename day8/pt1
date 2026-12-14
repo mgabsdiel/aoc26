@@ -1,0 +1,46 @@
+#!/bin/env bash
+
+seed_re='^Seed: ([a-z]+)$'
+start_re='^Password start: ([0-9]+)$'
+length_re='^Password length: ([0-9]+)$'
+
+while read -r line; do
+    if [[ $line =~ $seed_re ]]; then
+        seed=${BASH_REMATCH[1]}
+    elif [[ $line =~ $start_re ]]; then
+        pw_start=${BASH_REMATCH[1]}
+    elif [[ $line =~ $length_re ]]; then
+        pw_length=${BASH_REMATCH[1]}
+    else
+        echo "nothing compares to you... bad line: $line"
+        exit 69
+    fi
+done
+
+echo "Seed: $seed"
+echo "Password start:  $pw_start"
+echo "Password length: $pw_length"
+
+at=0
+add=""
+length=1
+string="$seed"
+
+while [[ ${#string} -lt $((pw_start+pw_length)) ]]; do
+
+    toadd="${string:at:length}"
+    add=""
+
+    for ((i=0; i<$length; i++)); do
+        add="${toadd:i:1}$add"
+    done
+
+    string="$string$add"
+
+    ((at++))
+    ((length++))
+done
+
+password="${string:((pw_start-1)):pw_length}"
+
+echo "Password: $password"
